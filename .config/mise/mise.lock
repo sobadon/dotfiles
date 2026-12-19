@@ -179,7 +179,7 @@ version = "0.84.1"
 backend = "npm:@devcontainers/cli"
 
 [[tools."npm:microsandbox"]]
-version = "0.7.16"
+version = "0.8.5"
 backend = "npm:microsandbox"
 
 [[tools.opencode]]
