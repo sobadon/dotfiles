@@ -54,9 +54,6 @@ exec msb run \
   --env "OPENAI_API_KEY=dummy" \
   --env "GITHUB_TOKEN=ghp_iron_proxy_managed" \
   --env "GH_TOKEN=ghp_iron_proxy_managed" \
-  --volume "${HOME}/.agents:/root/.agents" \
-  --volume "${HOME}/.config/opencode:/root/.config/opencode" \
-  --volume "${HOME}/.msb-ro:/root/.msb-ro:ro" \
   --volume "${HOST_ROOT}:/workspace" \
   --env "MISE_TRUSTED_CONFIG_PATHS=/workspace" \
   --env "SHELL=/usr/bin/zsh" \

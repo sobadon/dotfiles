@@ -10,7 +10,7 @@
 !.zshrc
 !.vimrc
 !.ssh/rc
-!.config/systemd/**/*
+!.config/systemd/wsl2**/*
 !abbreviations
 !small/.config/git
 !small/.config/zsh
