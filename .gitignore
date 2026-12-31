@@ -23,4 +23,5 @@
 !.config/nvim/**
 !.config/wezterm/wezterm.lua
 !.config/mise/config.toml
+!.config/mise/config.host.toml
 !.config/mise/mise.lock

@@ -1,0 +1,136 @@
+# [vars]
+# project = "global"
+
+[tasks.msb-up]
+raw = true
+dir = "{{cwd}}"
+usage = '''
+flag "--name <name>" help="MSB environment name"
+'''
+# env = {
+#   _.fnox-env = { tools = true, profile = "main" },
+# }
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+
+resolve_project_root() {
+  local base_dir="${PWD%/}"
+  # worktree 配下 (.../<project>/.wt/<worktree>(/...)) なら <project> を採用
+  if [[ "${base_dir}" =~ ^(.+)/\.wt/[^/]+(/.*)?$ ]]; then
+    base_dir="${BASH_REMATCH[1]}"
+  fi
+  printf '%s\n' "${base_dir}"
+}
+
+HOST_ROOT="$(resolve_project_root)"
+DEFAULT_PROJECT="${MISE_VAR_PROJECT:-$(basename "${HOST_ROOT}")}"
+MSB_NAME="${usage_name:-${DEFAULT_PROJECT:-global}}"
+
+if msb status "${MSB_NAME}" >/dev/null 2>&1; then
+  echo "Sandbox '${MSB_NAME}' is already running."
+  exit 0
+fi
+
+exec msb run \
+  --name "${MSB_NAME}" \
+  --workdir "/workspace" \
+  --cpus 4 \
+  --memory 16G \
+  --oci-upper-size "16G" \
+  --tmpfs "/tmp:2G" \
+  --net-default-egress deny \
+  --net-rule "allow@dns,allow@host:tcp:18888,allow@host:tcp:18080,allow@private" \
+  --no-dns-rebind-protection \
+  --trust-host-cas \
+  --env "HTTP_PROXY=http://host.microsandbox.internal:18888" \
+  --env "HTTPS_PROXY=http://host.microsandbox.internal:18888" \
+  --env "http_proxy=http://host.microsandbox.internal:18888" \
+  --env "https_proxy=http://host.microsandbox.internal:18888" \
+  --env "NO_PROXY=localhost,127.0.0.1,0.0.0.0,host.microsandbox.internal" \
+  --env "no_proxy=localhost,127.0.0.1,0.0.0.0,host.microsandbox.internal" \
+  --env "SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt" \
+  --env "NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt" \
+  --env "OPENAI_API_KEY=dummy" \
+  --env "GITHUB_TOKEN=ghp_iron_proxy_managed" \
+  --env "GH_TOKEN=ghp_iron_proxy_managed" \
+  --volume "${HOME}/.agents:/root/.agents" \
+  --volume "${HOME}/.config/opencode:/root/.config/opencode" \
+  --volume "${HOME}/.msb-ro:/root/.msb-ro:ro" \
+  --volume "${HOST_ROOT}:/workspace" \
+  --env "MISE_TRUSTED_CONFIG_PATHS=/workspace" \
+  --env "SHELL=/usr/bin/zsh" \
+  --replace \
+  -d \
+  "localhost:5050/dev-main:20261219-082147" \
+  -- \
+  sleep infinity
+'''
+
+[tasks.msb-exec]
+raw = true
+dir = "{{cwd}}"
+usage = '''
+flag "--name <name>" help="MSB environment name"
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+
+resolve_project_root() {
+  local base_dir="${PWD%/}"
+  # worktree 配下 (.../<project>/.wt/<worktree>(/...)) なら <project> を採用
+  if [[ "${base_dir}" =~ ^(.+)/\.wt/[^/]+(/.*)?$ ]]; then
+    base_dir="${BASH_REMATCH[1]}"
+  fi
+  printf '%s\n' "${base_dir}"
+}
+
+HOST_ROOT="$(resolve_project_root)"
+DEFAULT_PROJECT="${MISE_VAR_PROJECT:-$(basename "${HOST_ROOT}")}"
+MSB_NAME="${usage_name:-${DEFAULT_PROJECT:-global}}"
+
+if ! msb status "${MSB_NAME}" >/dev/null 2>&1; then
+  mise --env host run msb-up --name "${MSB_NAME}"
+fi
+
+HOST_CWD="${PWD%/}"
+if RELATIVE_PATH=$(realpath --relative-to="${HOST_ROOT}" "${HOST_CWD}" 2>/dev/null) && [[ "${RELATIVE_PATH}" != /* ]] && [[ "${RELATIVE_PATH}" != ..* ]]; then
+  if [[ "${RELATIVE_PATH}" == "." ]]; then
+    WORKDIR="/workspace"
+  else
+    WORKDIR="/workspace/${RELATIVE_PATH}"
+  fi
+else
+  WORKDIR="/workspace"
+fi
+
+exec msb exec -t --workdir "${WORKDIR}" "${MSB_NAME}" -- zsh
+'''
+
+[tasks.msb-rm]
+raw = true
+dir = "{{cwd}}"
+usage = '''
+flag "--name <name>" help="MSB environment name"
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+
+resolve_project_root() {
+  local base_dir="${PWD%/}"
+  # worktree 配下 (.../<project>/.wt/<worktree>(/...)) なら <project> を採用
+  if [[ "${base_dir}" =~ ^(.+)/\.wt/[^/]+(/.*)?$ ]]; then
+    base_dir="${BASH_REMATCH[1]}"
+  fi
+  printf '%s\n' "${base_dir}"
+}
+
+HOST_ROOT="$(resolve_project_root)"
+DEFAULT_PROJECT="${MISE_VAR_PROJECT:-$(basename "${HOST_ROOT}")}"
+MSB_NAME="${usage_name:-${DEFAULT_PROJECT:-global}}"
+
+msb rm -f "${MSB_NAME}" || true
+'''
+
