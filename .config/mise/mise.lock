@@ -190,6 +190,10 @@ backend = "npm:@devcontainers/cli"
 version = "0.8.7"
 backend = "npm:microsandbox"
 
+[[tools."npm:microsandbox-mcp"]]
+version = "0.8.7"
+backend = "npm:microsandbox-mcp"
+
 [[tools.opencode]]
 version = "2.5.1"
 backend = "aqua:anomalyco/opencode"
