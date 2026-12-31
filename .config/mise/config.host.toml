@@ -59,7 +59,7 @@ exec msb run \
   --env "SHELL=/usr/bin/zsh" \
   --replace \
   -d \
-  "localhost:5050/dev-main:20261219-082147" \
+  "localhost:5050/dev-main:20261231-060224" \
   -- \
   sleep infinity
 '''
