@@ -18,3 +18,9 @@ rg = "15.1.0"
 "npm:microsandbox" = "0.8.5"
 fnox = "1.50.0"
 codex = "0.177.4"
+
+[tools."http:gt"]
+version = "2.3.0"
+url = 'https://gitea.com/gitea/cli/releases/download/v{{ version }}/gitea-cli-{{ version }}-{{ os(macos="darwin") }}-{{ arch(x64="amd64") }}{{ os(linux="", macos="", windows=".exe") }}'
+checksum_url = "https://gitea.com/gitea/cli/releases/download/v{{ version }}/checksums.txt"
+bin = "gt"

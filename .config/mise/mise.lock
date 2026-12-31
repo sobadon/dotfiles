@@ -117,6 +117,14 @@ checksum = "sha256:b6a8df3c8c6b9c80f290906387673bc4d272840f3789c5650e0e4e6e75522
 url = "https://github.com/cli/cli/releases/download/v2.92.0/gh_2.92.0_windows_amd64.zip"
 provenance = "github-attestations"
 
+[[tools."http:gt"]]
+version = "2.3.0"
+backend = "http:gt"
+
+[tools."http:gt"."platforms.linux-x64"]
+checksum = "blake3:62427c02403fc7af574e051c6cff1a355ffa4949407d342c3150c37462bea216"
+url = "https://gitea.com/gitea/cli/releases/download/v2.3.0/gitea-cli-2.3.0-linux-amd64"
+
 [[tools.neovim]]
 version = "0.12.2"
 backend = "vfox:mise-plugins/vfox-neovim"
